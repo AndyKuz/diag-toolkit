@@ -31,8 +31,11 @@ CFLAGS  := -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined
 LDFLAGS := -fsanitize=address,undefined
 BUILD   := build
 
-$(BUILD)/d01_swap: drills/d01_swap.c | $(BUILD)
+$(BUILD)/%: drills/%.c | $(BUILD)
 	$(CC) $(CFLAGS) $< -o $@
 
 $(BUILD):
 	mkdir -p $@
+
+clean:
+	rm -rf $(BUILD)
