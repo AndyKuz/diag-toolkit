@@ -1,0 +1,4 @@
+Dec 18th, 2026:
+- first day working on this project to improve Diag skills
+- set up core systems including WSL on my Windows PC and am setting up Ubuntu
+- Got D01 done (swap) learned a bit more about addresses and pointers

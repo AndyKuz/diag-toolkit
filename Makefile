@@ -1,0 +1,38 @@
+# CHEAT SHEET:
+#
+# target: prereqs
+# 	command
+#
+# $@     -> the target name
+# $<     -> the first prereq
+# $^     -> all prereqs
+# %      -> wildcard in pattern rule (like * in regex?)
+# .PHONY -> file that aren't test files (ex. clean or test) 
+	
+
+# CHEAT SHEET PART 2:
+# CC      -> convention for C compiler we use gcc
+# CFLAGS  -> compiler flags
+# 	-std=c11             -> compiled as C11 standard (?)
+# 	-Wall                -> enable common warnings (makes sense, still look into more)
+#	-Wextra              -> enable even more warnings (makes sense, still look into more)
+#	-Werror              -> treat every warning as an error so the build fails (very cool)
+#	-g                   -> extra debug prints/info
+#	-fsanitize=address   -> adds checks around mem access
+#	-fsanitize=undefined -> reports undefined behavior at runtime
+# LDFLAGS -> linker flags; used when compiled pieces are joined together in final program
+# BUILD   -> place where compiled programs go, kind of a standard see that in Astera
+#
+# TODO: read up on these cflags more
+	
+	
+CC      := gcc
+CFLAGS  := -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined
+LDFLAGS := -fsanitize=address,undefined
+BUILD   := build
+
+$(BUILD)/d01_swap: drills/d01_swap.c | $(BUILD)
+	$(CC) $(CFLAGS) $< -o $@
+
+$(BUILD):
+	mkdir -p $@
