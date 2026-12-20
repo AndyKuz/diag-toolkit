@@ -3,3 +3,6 @@ Dec 18th, 2026:
 - set up core systems including WSL on my Windows PC and am setting up Ubuntu
 - Got D01 done (swap) learned a bit more about addresses and pointers
 - Started work on D02 (bit ops) nearly finished
+
+Dec 20th, 2026:
+- finished up D02
