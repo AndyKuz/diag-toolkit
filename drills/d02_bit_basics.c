@@ -26,8 +26,7 @@ uint32_t set_bit(uint32_t x, unsigned n) {
         return x;
     }
 
-    uint32_t mask = 1u << n;
-    uint32_t res  = mask | x;
+    uint32_t res  = ((1u << n) | x);
     return res;
 } // set_bit(uint32_t x, unsigned n);
 
@@ -42,8 +41,7 @@ uint32_t clear_bit(uint32_t x, unsigned n) {
       0 & 1 -> 0
       0 & 0 -> 0
     */
-    uint32_t mask = ~(1u << n); // ex. 0b11110111
-    uint32_t res  = x & mask;
+    uint32_t res  = x & ~(1u << n);
     return res;
 } // clear_bit(uint32_t x, unsigned n);
 
@@ -59,8 +57,7 @@ uint32_t toggle_bit(uint32_t x, unsigned n) {
       1 ^ 1 -> 1
     */
 
-    uint32_t mask = 1u << n;
-    uint32_t res  = x ^ mask;
+    uint32_t res  = x ^ (1u << n);
     return res;
 } // toggle_bit(uint32_t x, unsigned n);
 
@@ -72,7 +69,6 @@ bool test_bit(uint32_t x, unsigned n) {
     }
 
     uint32_t bit_val  = (x >> n) & 1u;
-
     return (bit_val == 1);
 } // test_bit(uint32_t x, unsigned n);
 

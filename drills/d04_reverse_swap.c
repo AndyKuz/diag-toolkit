@@ -6,27 +6,11 @@
 
 /* bit 0 <-> bit 31, bit 1 <-> bit 30, ... */ 
 uint32_t reverse_bits(uint32_t x) {
-    int      cnt;
-    int      i;
-    uint32_t reversed_x;
-
-    cnt        = 0;
-    reversed_x = 0;
-    while (0 != x) {  // reverse bits while 0 != x
-        cnt += 1;
-        reversed_x = (x & 1u) | reversed_x;
-
+    uint32_t reversed_x = 0;
+    for(int i = 0; i < 32; i++) {
+        reversed_x = (reversed_x << 1u) | (x & 1u);
         x >>= 1u;
-        if (0 == x) {
-            break;
-        }
-        reversed_x <<= 1u;
     }
-
-    for (i = 0; i < (32 - cnt); i++) { // x is now 0 shift reversed_x the remaining
-        reversed_x <<= 1u;
-    }
-
     return reversed_x;
 }
 
