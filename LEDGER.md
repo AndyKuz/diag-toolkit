@@ -10,4 +10,5 @@ Dec 20th, 2026:
 Dec 21st, 2026:
 - finished up D03, feeling a lot more refreshed on bitwise ops
 - finished D04, bit ops got a bit confusing...finally got a solid grasp on little vs big endian
+- did some code cleanup on d01-d04
 
