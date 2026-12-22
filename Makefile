@@ -25,11 +25,15 @@
 #
 # TODO: read up on these cflags more
 	
-	
 CC      := gcc
 CFLAGS  := -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined
 LDFLAGS := -fsanitize=address,undefined
 BUILD   := build
+
+SRCS := $(wildcard drills/*.c)
+BINS := $(patsubst drills/%.c,$(BUILD)/%,$(SRCS))
+
+all: $(BINS)
 
 $(BUILD)/%: drills/%.c | $(BUILD)
 	$(CC) $(CFLAGS) $< -o $@

@@ -6,3 +6,6 @@ Dec 18th, 2026:
 
 Dec 20th, 2026:
 - finished up D02
+
+Dec 21st, 2026:
+- finished up D03, feeling a lot more refreshed on bitwise ops
