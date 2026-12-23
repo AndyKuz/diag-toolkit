@@ -12,3 +12,5 @@ Dec 21st, 2026:
 - finished D04, bit ops got a bit confusing...finally got a solid grasp on little vs big endian
 - did some code cleanup on d01-d04
 
+Dec 22nd, 2026:
+- finished d05, if anything breezed through it, struct memory allocation in C make a lot more sense now B)
