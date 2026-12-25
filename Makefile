@@ -26,17 +26,20 @@
 # TODO: read up on these cflags more
 	
 CC      := gcc
-CFLAGS  := -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined
+CFLAGS  := -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined -Icommon
 LDFLAGS := -fsanitize=address,undefined
 BUILD   := build
+
+COMMON  := $(wildcard common/*.c)
+HEADERS := $(wildcard common/*.h)
 
 SRCS := $(wildcard drills/*.c)
 BINS := $(patsubst drills/%.c,$(BUILD)/%,$(SRCS))
 
 all: $(BINS)
 
-$(BUILD)/%: drills/%.c | $(BUILD)
-	$(CC) $(CFLAGS) $< -o $@
+$(BUILD)/%: drills/%.c $(COMMON) $(HEADERS) | $(BUILD)
+	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 
 $(BUILD):
 	mkdir -p $@
