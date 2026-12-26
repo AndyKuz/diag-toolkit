@@ -30,15 +30,18 @@ CFLAGS  := -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined -Icomm
 LDFLAGS := -fsanitize=address,undefined
 BUILD   := build
 
-COMMON  := $(wildcard common/*.c)
-HEADERS := $(wildcard common/*.h)
+COMMON_SRC  := $(wildcard common/*.c)
+HEADERS_H   := $(wildcard common/*.h)
 
-SRCS := $(wildcard drills/*.c)
-BINS := $(patsubst drills/%.c,$(BUILD)/%,$(SRCS))
+DRILL_SRCS := $(wildcard drills/*.c)
+DRILL_BINS := $(patsubst drills/%.c,$(BUILD)/%,$(DRILL_SRCS))
 
-all: $(BINS)
+all: $(DRILL_BINS) $(BUILD)/main
 
-$(BUILD)/%: drills/%.c $(COMMON) $(HEADERS) | $(BUILD)
+$(BUILD)/%: drills/%.c $(COMMON_SRC) $(COMMON_H) | $(BUILD)
+	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
+	
+$(BUILD)/main: regdev/main.c regdev/regdev.c regdev/regdev.h regdev/regs.c regdev/regs.h $(COMMON_SRC) $(COMMON_H) | $(BUILD)
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 
 $(BUILD):

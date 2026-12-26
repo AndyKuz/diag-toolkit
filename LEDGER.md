@@ -19,3 +19,8 @@ Dec 23nd, 2026:
 
 Dec 24rd, 2026:
 - got started on P1 regdev, not easy...nonetheless got the register mapping files finished. Will continue tomorrow
+
+Dec 25th, 2026:
+- finished the parse.c function, didn't feel very disciplined tonight (I was getting sick and didn't realize it...)
+- finished most of regdev stuff, feel a lot more confident in my understanding of this register mapping
+- will finish P1 tomorrow

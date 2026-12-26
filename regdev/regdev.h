@@ -1,10 +1,11 @@
 #ifndef REGDEV_H
 #define REGDEV_H
 
+#include "regs.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include "regs.h"
 
 struct regdev {
     int                fd;
@@ -32,7 +33,10 @@ int poll_bit(struct regdev *d, uint32_t off, uint32_t mask,
              bool want_set, unsigned timeout_ms);
 
 /* What went wrong, filled in by scratch_test on a mismatch. */
-struct scratch_result { uint32_t expected, actual; };
+struct scratch_result { 
+    uint32_t expected;
+    uint32_t actual;
+};
 
 /* 0 = pass, -EIO = mismatch (see *res), other -errno = access failed. */
 int scratch_test(struct regdev *d, struct scratch_result *res);

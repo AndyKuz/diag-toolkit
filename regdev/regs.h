@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define REGDEV_SIZE 4096u
+
 /* ---- Register offsets ---- */
 #define REG_CTRL     0x00
 #define REG_STATUS   0x04
