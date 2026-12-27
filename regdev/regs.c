@@ -32,9 +32,7 @@ static const struct field_desc version_fields[] = {
     { "MINOR", VERSION_MINOR_HI, VERSION_MINOR_LO },
 };
 
-
 #define NFIELDS(x) (sizeof(x) / sizeof(x[0]))
-
 
 const struct reg_desc regdev_regs[] = {
     { "CTRL",     REG_CTRL,     false, ctrl_fields,     NFIELDS(ctrl_fields) },
@@ -44,3 +42,5 @@ const struct reg_desc regdev_regs[] = {
     { "SCRATCH",  REG_SCRATCH,  false, scratch_fields,  NFIELDS(scratch_fields) },
     { "VERSION",  REG_VERSION,  true,  version_fields,  NFIELDS(version_fields) },
 };
+
+const size_t regdev_nregs = NFIELDS(regdev_regs);

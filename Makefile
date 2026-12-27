@@ -26,7 +26,7 @@
 # TODO: read up on these cflags more
 	
 CC      := gcc
-CFLAGS  := -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined -Icommon
+CFLAGS  := -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined -Icommon -D_POSIX_C_SOURCE=200809L
 LDFLAGS := -fsanitize=address,undefined
 BUILD   := build
 
