@@ -6,8 +6,50 @@
 #include <string.h>
 #include <unistd.h>
 
+static int resolve_field(const char *stdin_regfield, const struct reg_desc **reg, const struct field_desc **field) {
+    /* 
+        Used by both "get" and "set"...
+        stdin_fieldval needs to match up with a REG.FIELD we have mapped 
+    */
+    char *dot;
+    if ((dot = strchr(stdin_regfield, '.')) == NULL) {
+        fprintf(stderr, "ERROR: no \".\" character found in %s, form required is REG.FIELD\n", stdin_regfield);
+        return -1;
+    }
+
+    // stdin_regfield = REG.FIELD
+    const char  *reg_name       = stdin_regfield;
+    size_t       reg_name_len   = dot - stdin_regfield;
+    const char  *field_name     = dot + 1;
+    size_t       field_name_len = strlen(field_name);
+
+    // match both reg_desc and field_desc
+    for(size_t i = 0; i < regdev_nregs; i++) {
+        const struct reg_desc *curr_reg = &regdev_regs[i];
+        printf("reg name = %s and curr_reg->name = %s and reg_name_len = %ld\n", reg_name, curr_reg->name, reg_name_len);
+        if (strncmp(reg_name, curr_reg->name, reg_name_len) == 0) {
+            for (size_t j = 0; j < curr_reg->nfields; j++) {
+                printf("field name = %s and fields[i].name = %s and field_name_len = %ld\n", field_name, curr_reg->fields[j].name, field_name_len);
+                if (strncmp(field_name, curr_reg->fields[j].name, field_name_len + 1) == 0) {
+                    *reg   = curr_reg;
+                    *field = &curr_reg->fields[j];
+                    return 0; 
+                }
+            }
+            fprintf(stderr, "ERROR: for register %s, could not find associated field %s\n", reg_name, field_name);
+            return -1;
+        }
+    }
+    fprintf(stderr, "ERROR: could not find register with name %s\n", reg_name);
+    return -1;
+}
+
+
 static int resolve_reg(const char *stdin_regval, const char **reg_name, uint32_t *reg_off, bool *reg_ro) {
-    /* stdin_regval can be a register value name or an offset*/
+    /* 
+        Used by both "read" and "write"...
+        stdin_regval can be a register value name or an offset
+    */
     uint32_t stdin_regoff;
     if (parse_u32(stdin_regval, &stdin_regoff) < 0) { // stdin is not a valid #, could be valid string, check
         for (size_t i = 0; i < regdev_nregs; i++) {
@@ -132,12 +174,42 @@ int main(int argc, char **argv) {
         } else {
             printf("%s (0x%08x) =  0x%08x\n", reg_name, reg_off, regval);
         }
-        return 0;
-
     } else if (strcmp(argv[arg_idx], "write") == 0) {
+        const char *reg_name;
+        uint32_t    reg_off;
+        bool        reg_ro;
+        if (resolve_reg(argv[arg_idx + 1], &reg_name, &reg_off, &reg_ro) < 0) {
+            fprintf(stderr, "ERROR: invalid register or offset %s\n", argv[arg_idx + 1]);
+            return -1;
+        }
 
+        uint32_t val_to_write;
+        if (parse_u32(argv[arg_idx + 2], &val_to_write) < 0) {
+            fprintf(stderr, "ERROR: value to write has incorrect form %s, needs to be a 32 bit number.\n", argv[arg_idx + 2]);
+            return -2;
+        }
+
+        if (reg_write32(&regmap, reg_off, val_to_write) < 0) {
+            fprintf(stderr, "ERROR: unable to write value 0x%08x to register offset 0x%08x\n", val_to_write, reg_off);
+            return -1;
+        }
     } else if (strcmp(argv[arg_idx], "get") == 0) { 
+        //static int resolve_field(const char *stdin_regfield, struct reg_desc *reg, struct field_desc *field) {
+        const struct reg_desc   *reg   = NULL;
+        const struct field_desc *field = NULL;
 
+        if (resolve_field(argv[arg_idx + 1], &reg, &field) < 0) {
+            fprintf(stderr, "ERROR: could not resolve field for %s\n", argv[arg_idx + 1]);
+            return -1;
+        }
+
+        uint32_t field_val;
+        if (field_read(&regmap, reg, field, &field_val) < 0) {
+            fprintf(stderr, "ERROR: unable to read value at %s.%s\n", reg->name, field->name);
+            return -1;
+        }
+
+        printf("%s.%s = %d\n", reg->name, field->name, field_val);
     } else if (strcmp(argv[arg_idx], "set") == 0) {
     
     } else if (strcmp(argv[arg_idx], "dump") == 0) {
