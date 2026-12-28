@@ -26,10 +26,8 @@ static int resolve_field(const char *stdin_regfield, const struct reg_desc **reg
     // match both reg_desc and field_desc
     for(size_t i = 0; i < regdev_nregs; i++) {
         const struct reg_desc *curr_reg = &regdev_regs[i];
-        printf("reg name = %s and curr_reg->name = %s and reg_name_len = %ld\n", reg_name, curr_reg->name, reg_name_len);
         if (strncmp(reg_name, curr_reg->name, reg_name_len) == 0) {
             for (size_t j = 0; j < curr_reg->nfields; j++) {
-                printf("field name = %s and fields[i].name = %s and field_name_len = %ld\n", field_name, curr_reg->fields[j].name, field_name_len);
                 if (strncmp(field_name, curr_reg->fields[j].name, field_name_len + 1) == 0) {
                     *reg   = curr_reg;
                     *field = &curr_reg->fields[j];
@@ -211,7 +209,25 @@ int main(int argc, char **argv) {
 
         printf("%s.%s = %d\n", reg->name, field->name, field_val);
     } else if (strcmp(argv[arg_idx], "set") == 0) {
-    
+        //static int resolve_field(const char *stdin_regfield, struct reg_desc *reg, struct field_desc *field) {
+        const struct reg_desc   *reg   = NULL;
+        const struct field_desc *field = NULL;
+
+        if (resolve_field(argv[arg_idx + 1], &reg, &field) < 0) {
+            fprintf(stderr, "ERROR: could not resolve field for %s\n", argv[arg_idx + 1]);
+            return -1;
+        }
+
+        uint32_t val_to_write;
+        if (parse_u32(argv[arg_idx + 2], &val_to_write) < 0) {
+            fprintf(stderr, "ERROR: unable to write value %s, ensure it can fit in a 32 bit int value\n", argv[arg_idx + 2]);
+            return -2;
+        }
+
+        if (field_write(&regmap, reg, field, val_to_write) < 0) {
+            fprintf(stderr, "ERROR: unable to read value at %s.%s\n", reg->name, field->name);
+            return -1;
+        }
     } else if (strcmp(argv[arg_idx], "dump") == 0) {
         dump_regs(&regmap);
     } else if (strcmp(argv[arg_idx], "scratch") == 0) {

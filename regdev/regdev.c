@@ -108,23 +108,27 @@ int field_read(struct regdev *d, const struct reg_desc *r, const struct field_de
 int field_write(struct regdev *d, const struct reg_desc *r, const struct field_desc *f, uint32_t val) {
     int       ret;
     uint32_t  reg_val;
+    uint32_t  mask;
     
     if (r->ro) { // read only!
         return -EACCES;
     }
 
-    uint32_t mask = make_mask((f->hi - f->lo), 0); // 0 idxing the mask
+    // check if val fits in the allocated space
+    mask = make_mask((f->hi - f->lo), 0);
     if (val > mask) {
         return -ERANGE;
     } 
 
+    // will use mask to clear the field first
+    mask = make_mask(f->hi, f->lo);
     ret = reg_read32(d, r->off, &reg_val);
     if (ret < 0) {
         return ret;
     }
 
     uint32_t shifted_val = val << f->lo;
-    uint32_t written_reg = reg_val | shifted_val;
+    uint32_t written_reg = (~mask & reg_val) | shifted_val;
 
     ret = reg_write32(d, r->off, written_reg);
     if (ret < 0) {
