@@ -36,12 +36,12 @@ HEADERS_H   := $(wildcard common/*.h)
 DRILL_SRCS := $(wildcard drills/*.c)
 DRILL_BINS := $(patsubst drills/%.c,$(BUILD)/%,$(DRILL_SRCS))
 
-all: $(DRILL_BINS) $(BUILD)/main
+all: $(DRILL_BINS) $(BUILD)/regtool
 
 $(BUILD)/%: drills/%.c $(COMMON_SRC) $(COMMON_H) | $(BUILD)
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 	
-$(BUILD)/main: regdev/main.c regdev/regdev.c regdev/regdev.h regdev/regs.c regdev/regs.h $(COMMON_SRC) $(COMMON_H) | $(BUILD)
+$(BUILD)/regtool: regdev/regtool.c regdev/regdev.c regdev/regdev.h regdev/regs.c regdev/regs.h $(COMMON_SRC) $(COMMON_H) | $(BUILD)
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 
 $(BUILD):

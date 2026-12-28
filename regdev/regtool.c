@@ -1,3 +1,4 @@
+#include "bits.h"
 #include "parse.h"
 #include "regdev.h"
 
@@ -170,7 +171,7 @@ int main(int argc, char **argv) {
         if (reg_name[0] == '\0') { // reg is not mapped to a named register offset
             printf("0x%08x = 0x%08x\n", reg_off, regval);
         } else {
-            printf("%s (0x%08x) =  0x%08x\n", reg_name, reg_off, regval);
+            printf("%s (0x%02x) = 0x%08x\n", reg_name, reg_off, regval);
         }
     } else if (strcmp(argv[arg_idx], "write") == 0) {
         const char *reg_name;
@@ -209,7 +210,6 @@ int main(int argc, char **argv) {
 
         printf("%s.%s = %d\n", reg->name, field->name, field_val);
     } else if (strcmp(argv[arg_idx], "set") == 0) {
-        //static int resolve_field(const char *stdin_regfield, struct reg_desc *reg, struct field_desc *field) {
         const struct reg_desc   *reg   = NULL;
         const struct field_desc *field = NULL;
 
@@ -250,7 +250,45 @@ int main(int argc, char **argv) {
             rc = 1;
         }
     } else if (strcmp(argv[arg_idx], "poll") == 0) {
+        const struct reg_desc   *reg   = NULL;
+        const struct field_desc *field = NULL;
 
+        if (resolve_field(argv[arg_idx + 1], &reg, &field) < 0) {
+            fprintf(stderr, "ERROR: could not resolve field for %s\n", argv[arg_idx + 1]);
+            return -1;
+        }
+
+        uint32_t stdin_write_val;
+        if (parse_u32(argv[arg_idx + 2], &stdin_write_val) < 0) {
+            fprintf(stderr, "ERROR: unable to write value %s, ensure it can fit in a 32 bit int value\n", argv[arg_idx + 2]);
+            return -2;
+        }
+        if ((stdin_write_val != 0) & (stdin_write_val != 1)) {
+            fprintf(stderr, "ERROR: value to write in poll %s must be equal to 0 or 1\n", argv[arg_idx + 2]);
+            return -2;
+        }
+
+        uint32_t timeout_ms;
+        if (parse_u32(argv[arg_idx + 3], &timeout_ms) < 0) {
+            fprintf(stderr, "ERROR: unable to resolve timeout %s ensure it can fit in a 32 bit integer\n", argv[arg_idx + 3]);
+            return -2;
+        }
+
+        uint32_t mask         = make_mask(field->hi - field->lo, 0);
+        uint32_t val_to_write = stdin_write_val ? mask: 0u;
+        if (field_write(&regmap, reg, field, val_to_write) < 0) {
+            fprintf(stderr, "ERROR: unable to write to %s.%s value 0x%08x\n", reg->name, field->name, val_to_write);
+            return -1;
+        }
+
+        if (poll_bit(&regmap, reg->off, mask, stdin_write_val, timeout_ms) == -ETIMEDOUT) {
+            printf("poll: TIMEOUT\n");
+        } else if (poll_bit(&regmap, reg->off, mask, stdin_write_val, timeout_ms) == 0) {
+            printf("poll: OK\n");
+        } else {
+            fprintf(stderr, "ERROR: failed poll_bit with unbucketized error\n");
+            return -1;
+        }
     } else {
         fprintf(stderr, "Unknown argument %s\n", argv[arg_idx]);
         usage(argv[0]);

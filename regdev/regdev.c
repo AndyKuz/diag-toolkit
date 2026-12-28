@@ -28,14 +28,14 @@ int regdev_open(struct regdev *d, const char *path) {
     }
 
     if (st.st_size == 0) { // file was just created, or we can assume so...
-        ret = ftruncate(fd, st.st_size);
+        ret = ftruncate(fd, REGDEV_SIZE);
         if (ret < 0) {
             close(fd);
             return -errno;
         }
     }
 
-    size_t   len     = (size_t) st.st_size;
+    size_t    len     = (size_t) REGDEV_SIZE;
     uint32_t *fd_addr = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     if (fd_addr == MAP_FAILED) {
         close(fd);
@@ -44,7 +44,8 @@ int regdev_open(struct regdev *d, const char *path) {
 
     if (st.st_size == 0) {
         // since file is new we will write VERSION_RESET_VAL
-        uint32_t *version_addr = fd_addr + REG_VERSION;
+        fprintf(stderr, "size is 0 will update version register\n");
+        uint32_t *version_addr = fd_addr + (REG_VERSION / 4);
         *version_addr = VERSION_RESET_VAL;
     }
 
@@ -116,6 +117,7 @@ int field_write(struct regdev *d, const struct reg_desc *r, const struct field_d
 
     // check if val fits in the allocated space
     mask = make_mask((f->hi - f->lo), 0);
+    fprintf(stderr, "mask = 0x%08x and val = 0x%08x\n", mask, val);
     if (val > mask) {
         return -ERANGE;
     } 
@@ -129,6 +131,9 @@ int field_write(struct regdev *d, const struct reg_desc *r, const struct field_d
 
     uint32_t shifted_val = val << f->lo;
     uint32_t written_reg = (~mask & reg_val) | shifted_val;
+
+    fprintf(stderr, "shifted val = 0x%08x\n", shifted_val);
+    fprintf(stderr, "written_reg = 0x%08x\n", written_reg);
 
     ret = reg_write32(d, r->off, written_reg);
     if (ret < 0) {
@@ -167,9 +172,12 @@ int poll_bit(struct regdev *d, uint32_t off, uint32_t mask, bool want_set, unsig
             return ret;
         }
 
+        fprintf(stderr, "regval = 0x%08x and mask = 0x%08x\n", reg_val, mask);
         uint32_t masked_reg_val = reg_val & mask;
-        bool is_set     =  (want_set & (masked_reg_val > 0));
-        bool is_cleared = (!want_set & (masked_reg_val == 0)); 
+        fprintf(stderr, "masked regval = 0x%08x\n", masked_reg_val);
+        fprintf(stderr, "want set is %b\n", want_set);
+        bool     is_set         =  (want_set & (masked_reg_val > 0));
+        bool     is_cleared     =  (!want_set & (masked_reg_val == 0)); 
         if (is_set | is_cleared) {
             return 0;
         }
@@ -190,7 +198,7 @@ int poll_bit(struct regdev *d, uint32_t off, uint32_t mask, bool want_set, unsig
                     (curr_time.tv_nsec - start_time.tv_nsec) / 0.000001;
     } while(elapsed < timeout_ms); 
     
-    fprintf(stderr, "TIMEOUT on reading, last value seen: {0x%08x}\n", reg_val);
+    fprintf(stderr, "TIMEOUT on reading, last value seen: {%d}\n", reg_val);
     return -ETIMEDOUT;
 }
 
